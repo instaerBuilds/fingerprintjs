@@ -27,7 +27,7 @@ Available under the [MIT license](docs/licensing.md).
 
 ## Demo
 
-Visit [https://instaer.github.io/fingerprintjs/](https://instaer.github.io/fingerprintjs/) to see your visitor identifier,
+Visit [https://instaerbuilds.github.io/fingerprintjs/](https://instaerbuilds.github.io/fingerprintjs/) to see your visitor identifier,
 stable visitor identifier, confidence and integrity scores.
 
 Now, try visiting the same page in private/incognito mode and notice that the visitor identifier remains the **same**!
