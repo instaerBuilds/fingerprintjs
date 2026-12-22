@@ -5,6 +5,8 @@ on:
   push:
     branches:
       - master
+permissions:
+  contents: write # Required to push the gh-pages branch
 jobs:
   publish:
     name: Publish the demo
