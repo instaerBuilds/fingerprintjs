@@ -8,7 +8,7 @@
   </a>
 </p>
 <p align="center">
-  <a href="https://github.com/instaer/fingerprintjs/actions/workflows/test.yml"><img src="https://github.com/instaer/fingerprintjs/actions/workflows/test.yml/badge.svg" alt="Build status"></a>
+  <a href="https://github.com/instaerBuilds/fingerprintjs/actions/workflows/test.yml"><img src="https://github.com/instaerBuilds/fingerprintjs/actions/workflows/test.yml/badge.svg" alt="Build status"></a>
 </p>
 
 This is an optimized fork of [FingerprintJS](https://github.com/fingerprintjs/fingerprintjs) — an open-source, client-side, browser fingerprinting library that queries browser attributes and computes a hashed visitor identifier from them. Unlike cookies and local storage, a fingerprint stays the same in incognito/private mode and even when browser data is purged.
@@ -46,7 +46,7 @@ The package is published to GitHub Packages as a private package.
 Add to `.npmrc` in your project (create the file if missing):
 
 ```ini
-@instaer:registry=https://npm.pkg.github.com
+@instaerbuilds:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
 ```
 
@@ -54,11 +54,11 @@ Create a PAT with the `read:packages` scope and export it as `GITHUB_TOKEN`.
 In CI, the built-in `GITHUB_TOKEN` works out of the box.
 
 ```bash
-npm install @instaer/fingerprintjs
+npm install @instaerbuilds/fingerprintjs
 ```
 
 ```jsx
-import FingerprintJS from '@instaer/fingerprintjs'
+import FingerprintJS from '@instaerbuilds/fingerprintjs'
 
 // Initialize the agent at application startup.
 const fpPromise = FingerprintJS.load();

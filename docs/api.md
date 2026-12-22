@@ -8,12 +8,12 @@ for the `.npmrc` setup and the [publishing guide](publishing.md) for the consume
 ### Webpack/Rollup/NPM/Yarn
 
 ```bash
-# Configure @instaer:registry in .npmrc first, see the readme
-npm i @instaer/fingerprintjs
+# Configure @instaerbuilds:registry in .npmrc first, see the readme
+npm i @instaerbuilds/fingerprintjs
 ```
 
 ```js
-import FingerprintJS from '@instaer/fingerprintjs'
+import FingerprintJS from '@instaerbuilds/fingerprintjs'
 
 // Initialize an agent at application startup.
 const fpPromise = FingerprintJS.load()
@@ -29,7 +29,7 @@ const fpPromise = FingerprintJS.load()
 CommonJS syntax:
 
 ```js
-const FingerprintJS = require('@instaer/fingerprintjs')
+const FingerprintJS = require('@instaerbuilds/fingerprintjs')
 
 // Initialize an agent at application startup.
 const fpPromise = FingerprintJS.load()
@@ -280,7 +280,7 @@ if (integrity.score < 0.8) {
 A complete TypeScript example of consuming the result:
 
 ```ts
-import FingerprintJS from '@instaer/fingerprintjs'
+import FingerprintJS from '@instaerbuilds/fingerprintjs'
 
 const fp = await FingerprintJS.load()
 const result = await fp.get()

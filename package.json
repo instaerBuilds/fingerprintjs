@@ -1,5 +1,5 @@
 {
-  "name": "@instaer/fingerprintjs",
+  "name": "@instaerbuilds/fingerprintjs",
   "description": "Browser fingerprinting library with the highest accuracy and stability",
   "version": "6.6.0",
   "keywords": [
@@ -18,12 +18,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/instaer/fingerprintjs.git"
+    "url": "https://github.com/instaerBuilds/fingerprintjs.git"
   },
   "bugs": {
-    "url": "https://github.com/instaer/fingerprintjs/issues"
+    "url": "https://github.com/instaerBuilds/fingerprintjs/issues"
   },
-  "homepage": "https://github.com/instaer/fingerprintjs#readme",
+  "homepage": "https://github.com/instaerBuilds/fingerprintjs#readme",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
