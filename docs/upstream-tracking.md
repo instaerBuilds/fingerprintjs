@@ -10,10 +10,10 @@ repository [`fingerprintjs/fingerprintjs`](https://github.com/fingerprintjs/fing
 
 <!--
 upstream-cursor
-last-checked: 2026-12-22
-last-commit: 5933412663
-last-commit-date: 2026-12-13
-max-issue-number: 1245
+last-checked: 2026-12-30
+last-commit: 5b1844deaa
+last-commit-date: 2026-12-29
+max-issue-number: 1250
 -->
 
 ## Pending items
