@@ -104,6 +104,14 @@ export function getWebGlExtensions({ cache }: Options): WebGlExtensionsPayload |
     return STATUS_NO_GL_CONTEXT
   }
 
+  try {
+    return collectWebGlExtensions(gl)
+  } finally {
+    releaseWebGLContext(cache, gl)
+  }
+}
+
+function collectWebGlExtensions(gl: CanvasContext): WebGlExtensionsPayload | SpecialStatus {
   if (!isValidParameterGetter(gl)) {
     return STATUS_GET_PARAMETER_NOT_A_FUNCTION
   }
@@ -208,6 +216,20 @@ export function getWebGLContext(cache: Options['cache']) {
 
   cache.webgl = { context }
   return context
+}
+
+/**
+ * Releases a WebGL context so it doesn't count toward the browser's limit of active contexts,
+ * and clears the cache so a later call creates a fresh one.
+ * See https://github.com/fingerprintjs/fingerprintjs/issues/1250
+ */
+function releaseWebGLContext(cache: Options['cache'], gl: CanvasContext): void {
+  try {
+    const loseContextExtension = gl.getExtension?.('WEBGL_lose_context')
+    loseContextExtension?.loseContext()
+  } finally {
+    delete cache.webgl
+  }
 }
 
 /**

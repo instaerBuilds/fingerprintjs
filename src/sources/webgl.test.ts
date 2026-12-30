@@ -1,5 +1,11 @@
 import { withMockProperties } from '../../tests/utils'
-import { getWebGlBasics, getWebGlExtensions, STATUS_GET_PARAMETER_NOT_A_FUNCTION, STATUS_NO_GL_CONTEXT } from './webgl'
+import {
+  getWebGlBasics,
+  getWebGLContext,
+  getWebGlExtensions,
+  STATUS_GET_PARAMETER_NOT_A_FUNCTION,
+  STATUS_NO_GL_CONTEXT,
+} from './webgl'
 
 function isWebGLSupported() {
   const canvas = document.createElement('canvas')
@@ -98,6 +104,23 @@ describe('Sources', () => {
       const second = getWebGlExtensions({ cache: {} })
 
       expect(first).toEqual(second)
+    })
+
+    it('releases the WebGL context after collecting the extensions', () => {
+      if (!isWebGLSupported()) {
+        return
+      }
+      const cache: Parameters<typeof getWebGLContext>[0] = {}
+      const firstContext = getWebGLContext(cache)
+      expect(firstContext).toBeDefined()
+
+      getWebGlExtensions({ cache })
+
+      expect(cache.webgl).toBeUndefined()
+      const secondContext = getWebGLContext(cache)
+      expect(secondContext).toBeDefined()
+      expect(secondContext).not.toBe(firstContext)
+      getWebGLContext(cache)?.getExtension('WEBGL_lose_context')?.loseContext()
     })
   })
 })
