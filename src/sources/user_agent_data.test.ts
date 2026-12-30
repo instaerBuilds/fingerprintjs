@@ -96,6 +96,39 @@ describe('Sources', () => {
       })
     })
 
+    it('sorts brands so their order does not depend on the browser brand order', async () => {
+      // WebView2 158 and 159 report the same brands in the opposite order
+      // See https://github.com/fingerprintjs/fingerprintjs/issues/1249
+      const brandLists = [
+        [
+          { brand: 'Microsoft Edge', version: '158' },
+          { brand: 'Chromium', version: '158' },
+          { brand: 'Not.A/Brand', version: '99' },
+          { brand: 'Microsoft Edge WebView2', version: '158' },
+        ],
+        [
+          { brand: 'Microsoft Edge WebView2', version: '159' },
+          { brand: 'Chromium', version: '159' },
+          { brand: 'Not/A)Brand', version: '99' },
+          { brand: 'Microsoft Edge', version: '159' },
+        ],
+      ]
+      const results: Array<Awaited<ReturnType<typeof getUserAgentData>>> = []
+      for (const brands of brandLists) {
+        const mockUAData = { brands, mobile: false, platform: 'Windows' }
+        await withMockProperties(navigator, { userAgentData: { get: () => mockUAData } }, async () => {
+          results.push(await getUserAgentData())
+        })
+      }
+
+      expect(results[0]).toEqual({
+        brands: ['Microsoft Edge', 'Microsoft Edge WebView2'],
+        mobile: false,
+        platform: 'Windows',
+      })
+      expect(results[1]).toEqual(results[0])
+    })
+
     it('includes high-entropy fields including bitness when getHighEntropyValues resolves', async () => {
       const mockUAData = {
         brands: [{ brand: 'Google Chrome', version: '120' }],

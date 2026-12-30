@@ -59,7 +59,7 @@ export default async function getUserAgentData(): Promise<StableUserAgentData | 
 
   const filteredBrands = uaData.brands.filter(({ brand }) => !isGreaseBrand(brand)).map(({ brand }) => brand)
 
-  const brands = filteredBrands.length > 1 ? filteredBrands.filter((b) => b !== 'Chromium') : filteredBrands
+  const brands = (filteredBrands.length > 1 ? filteredBrands.filter((b) => b !== 'Chromium') : filteredBrands).sort()
 
   const result: StableUserAgentData = {
     brands,
