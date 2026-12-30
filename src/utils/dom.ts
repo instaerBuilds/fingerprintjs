@@ -1,6 +1,8 @@
 import { MaybePromise, wait } from './async'
 import { parseSimpleCssSelector } from './data'
 
+const detachedErrorMessage = 'The iframe was detached from the document'
+
 /**
  * The minimal shape of the Trusted Types API used to create a policy for the iframe's `srcdoc` attribute.
  * The DOM typings are avoided for compatibility with older TypeScript versions.
@@ -39,6 +41,8 @@ function getSrcdocTrustedTypesPolicy(): ReturnType<TrustedTypesAPI['createPolicy
  * Creates and keeps an invisible iframe while the given function runs.
  * The given function is called when the iframe is loaded and has a body.
  * The iframe allows to measure DOM sizes inside itself.
+ * If the page detaches the iframe (e.g. replaces the body) before it loads, tries once more in the current body.
+ * The promise rejects if the iframe is detached again.
  *
  * Notice: passing an initial HTML code doesn't work in IE.
  *
@@ -49,6 +53,21 @@ export async function withIframe<T>(
   action: (iframe: HTMLIFrameElement, iWindow: typeof window) => MaybePromise<T>,
   initialHtml?: string,
   domPollInterval = 50,
+): Promise<T> {
+  try {
+    return await withIframeAttempt(action, initialHtml, domPollInterval)
+  } catch (error) {
+    if (error instanceof Error && error.message === detachedErrorMessage) {
+      return await withIframeAttempt(action, initialHtml, domPollInterval)
+    }
+    throw error
+  }
+}
+
+async function withIframeAttempt<T>(
+  action: (iframe: HTMLIFrameElement, iWindow: typeof window) => MaybePromise<T>,
+  initialHtml: string | undefined,
+  domPollInterval: number,
 ): Promise<T> {
   const d = document
 
@@ -116,18 +135,11 @@ export async function withIframe<T>(
           return
         }
 
-        // The page can replace the document body while the iframe is loading, removing the iframe from the
-        // document. `contentWindow` stays null for good afterwards, so the polling must stop and the error
-        // must be thrown, otherwise the caller never settles.
-        // See https://github.com/fingerprintjs/fingerprintjs/issues/1235
-        if (!iframe.isConnected) {
-          reject(new Error('The iframe has been removed from the document before it is loaded'))
-          return
-        }
-
-        // Make sure iframe.contentWindow and iframe.contentWindow.document are both loaded
+        // Wait for the iframe's document to load or the iframe to become detached.
         // The contentWindow.document can miss in JSDOM (https://github.com/jsdom/jsdom).
-        if (iframe.contentWindow?.document?.readyState === 'complete') {
+        // See https://github.com/fingerprintjs/fingerprintjs/issues/1235
+        // and https://github.com/fingerprintjs/fingerprintjs/issues/1246
+        if (iframe.contentWindow?.document?.readyState === 'complete' || !d.documentElement?.contains(iframe)) {
           resolve()
         } else {
           setTimeout(checkReadyState, 10)
@@ -138,11 +150,13 @@ export async function withIframe<T>(
 
     // The iframe can be removed from the document after it is loaded (e.g. the page replaces the document
     // body), making `contentWindow` stay null for good. The loop must stop and the error must be thrown,
-    // otherwise the caller never settles.
+    // otherwise the caller never settles. `documentElement.contains` is used instead of `isConnected` for
+    // compatibility with older browsers.
     // See https://github.com/fingerprintjs/fingerprintjs/issues/1235
+    // and https://github.com/fingerprintjs/fingerprintjs/issues/1246
     while (!iframe.contentWindow?.document?.body) {
-      if (!iframe.isConnected) {
-        throw new Error('The iframe has been removed from the document before its body is ready')
+      if (!d.documentElement?.contains(iframe)) {
+        throw new Error(detachedErrorMessage)
       }
       await wait(domPollInterval)
     }
